@@ -83,7 +83,7 @@ use an int for task id,
 
 1.  **Professional State Management**: Used a `TaskRepository` class instead of a global list. This separates data logic from routes and makes the code testable/maintainable.
 2.  **Pydantic Validation**: Added `min_length=1, max_length=100` and `Field(description=...)`. Used `exclude_unset=True` for PATCH so partial updates don't overwrite fields with `False` or `None`.
-3.  **Correct Filtering Logic**: Filters a _copy_ of tasks instead of overwriting the global `tasks` list. Your `/tasks?search=study` would permanently delete other tasks from memory.
+3.  **Correct Filtering Logic**: Filters a _copy_ of tasks instead of overwriting the global `tasks` list. `/tasks?search=study` would permanently delete other tasks from memory.
 4.  **Response Models**: Added `response_model=TaskResponse` and `TaskStats`. This auto-validates output and generates better OpenAPI docs.
 5.  **HTTP Semantics**: Used `PATCH` for partial updates instead of `PUT`. Used `status.HTTP_204_NO_CONTENT` with `return None` correctly. Used a dict keyed by `id` for O(1) lookups instead of looping lists.
 6.  **Reset Implementation**: `reset()` method reuses `_get_initial_data()` so initial state is defined in 1 place, not duplicated.
@@ -94,9 +94,9 @@ use an int for task id,
 2.  **Endpoint Path for Stats**: Prompt asked for `/stats`. AI used `/tasks/stats`.
 3.  **Initial Tasks Content**: Prompt implied initial tasks should be generic. AI used different titles: "Study Python and FastAPI", "Build a CRUD API project", "Prepare for backend interview" instead of generic ones.
 4.  **Health/Root Endpoints**: Prompt didn't ask for them, but AI also didn't include `/` or `/health` that you had.
-5.  **Update Method**: Prompt said "updating task" but didn't specify PUT vs PATCH. AI chose PATCH which is more RESTful but different from your PUT.
+5.  **Update Method**: Prompt said "updating task" but didn't specify PUT vs PATCH. AI chose PATCH which is more RESTful but different from my PUT.
 
-#### What Your Prompt Forgot to Specify
+#### What my Prompt Forgot to Specify
 
 1.  **Exact Endpoint Paths**: Didn't specify if `/reset` should be `/tasks/reset` and if `/stats` should be `/tasks/stats`.
 2.  **Update Method**: Didn't specify `PUT` vs `PATCH`. `PATCH` is standard for partial updates.
