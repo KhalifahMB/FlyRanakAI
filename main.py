@@ -1,9 +1,14 @@
 from fastapi import FastAPI, HTTPException, status
-from fastapi.responses import JSONResponse
-from pydantic import BaseModel
+from pydantic import BaseModel,Field
+from typing import Optional
 
 class TaskCreate(BaseModel):
     title: str 
+
+class TaskUpdate(BaseModel):
+    title:Optional[str] =Field(None)
+    done: Optional[bool]= None
+
 
 app = FastAPI()
 
@@ -52,5 +57,39 @@ async def create_task(new_task: TaskCreate):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid task data")
     
 
-
+@app.put("/tasks/{id}", status_code=status.HTTP_200_OK)
+async def update_task(id: int, task_update: TaskUpdate):
+    task = next((t for t in tasks if t["id"] == id), None)
+    if task is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail={"error": f"Task {id} not found"}
+        )
     
+    
+    if task_update.title is not None:
+        clean_title = task_update.title.strip()
+        if not clean_title:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail={"error": "Title cannot be blank"}
+            )
+        task["title"] = clean_title
+        
+    if task_update.done is not None:
+        task["done"] = task_update.done
+        
+    return task
+
+
+@app.delete("/tasks/{id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_task(id: int):
+    task = next((t for t in tasks if t["id"] == id), None)
+    if task is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail={"error": f"Task {id} not found"}
+        )
+    
+    tasks.remove(task)
+    return  # Returns an empty payload as per 204 requirements
