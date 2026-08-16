@@ -52,3 +52,8 @@ The API will now be accessible at http://localhost:8000.
 ### Interactive Documentation
 
 Once the server is running, visit **http://localhost:8000/docs** to view the auto-generated Swagger UI. You can test every endpoint directly inside your browser window.
+
+### The mortality experiment
+
+I created several tasks, then restarted the server and called GET /tasks.
+All newly added tasks were lost because the data is stored in memory and Python resets to the initial state on every restart.

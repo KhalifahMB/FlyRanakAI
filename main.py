@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException, status
+from fastapi import FastAPI, HTTPException, status, Query
 from pydantic import BaseModel,Field
 from typing import Optional
 
@@ -7,7 +7,7 @@ class TaskCreate(BaseModel):
 
 class TaskUpdate(BaseModel):
     title:Optional[str] =Field(None)
-    done: Optional[bool]= None
+    done: Optional[bool]=Field(default=False)
 
 
 app = FastAPI()
@@ -18,17 +18,23 @@ tasks=[
     {"id": 3, "title": "Study backend", "done": False}
 ]
 
-@app.get("/health")
-async def health():
-    return {"status":"ok"}
-
-
 @app.get("/")
 async def root():
     return { "name": "Task API", "version": "1.0", "endpoints": ["/tasks"] }
 
+@app.get("/health")
+async def health():
+    return {"status":"ok"}
+
 @app.get("/tasks")
-async def get_tasks():
+async def get_tasks(search: Optional[str] = Query(None, description="Search tasks by title") ,done: Optional[bool] = Query(None, description="Filter tasks by done status")):
+    global tasks
+    if search is not None:
+        tasks = [t for t in tasks if search.lower() in t["title"].lower()]
+    
+    if done is not None:
+        tasks = [t for t in tasks if t["done"] is done]
+        
     return tasks
 
 @app.get("/tasks/{id}")    
@@ -93,3 +99,25 @@ async def delete_task(id: int):
     
     tasks.remove(task)
     return  # Returns an empty payload as per 204 requirements
+
+@app.get("/stats", status_code=status.HTTP_200_OK)
+async def get_stats():
+    total = len(tasks)
+    done = sum(1 for t in tasks if t["done"])
+    open = total - done
+    
+    return {
+        "total": total,
+        "done": done,
+        "open": open
+    }
+
+@app.get("/reset", status_code=status.HTTP_200_OK)
+async def reset_tasks():
+    global tasks
+    tasks=[
+    {"id": 1, "title": "Buy milk", "done": False},
+    {"id": 2, "title": "Clean room", "done": True},
+    {"id": 3, "title": "Study backend", "done": False}
+]
+    return {"message": "All tasks have been reset.","tasks": tasks}
